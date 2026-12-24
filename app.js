@@ -3952,6 +3952,10 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
       else item.qty=Math.max(0,Math.round(Number(e.target.value)||0));
     }
 
+    const editedField = e.target.dataset.qty ? 'qty' : e.target.dataset.price ? 'price' : '';
+    const rowTop = editedField ? e.target.closest('.shop-item')?.getBoundingClientRect().top : null;
+    const scrollTopBeforeRender = window.scrollY;
+
     if(e.target.dataset.price) {
       item.price=parsePriceEntry(e.target.value);
       item.estimate=item.price;
@@ -3960,6 +3964,18 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
 
     renderShopping();
     save();
+
+    if (editedField && Number.isFinite(rowTop)) {
+      const restoreEditedRow = () => {
+        const selector = editedField === 'qty' ? '[data-qty="' + CSS.escape(String(id)) + '"]' : '[data-price="' + CSS.escape(String(id)) + '"]';
+        const newField = $('#shoppingItems')?.querySelector(selector);
+        const newRow = newField?.closest('.shop-item');
+        if (newRow) window.scrollTo(0, window.scrollY + newRow.getBoundingClientRect().top - rowTop);
+        else window.scrollTo(0, scrollTopBeforeRender);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(restoreEditedRow));
+      setTimeout(restoreEditedRow, 220);
+    }
   });
 }
 
