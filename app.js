@@ -2193,7 +2193,7 @@ function renderShopping() {
     return productText.includes(search)&&(!department||(item.category||'Outros')===department);
   });
   const activeItems = visibleItems.filter(item => !item.checked);
-  const addedItems = visibleItems.filter(item => item.checked);
+  const addedItems = visibleItems.filter(item => item.checked).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
   let cats=sortedCategoryNames(activeItems.map(i=>i.category||'Outros'));
   window._collapsedShoppingCategories ||= new Set();
 
@@ -2251,6 +2251,7 @@ function renderShopping() {
             <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
             <span class="added-shop-qty">${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty)+' kg':i.qty+' '+unitLabel(i.unit)}</span>
             <span class="added-shop-price">${money(itemLineTotal(i))}</span>
+            <button type="button" class="scan-btn added-shop-edit" data-edit-shopping-item="${i.id}" aria-label="Editar ${esc(i.name)}" title="Editar produto">✎</button>
           </div>`).join('')}
         </section>` : '')
     : l.items.length ? '<div class="empty-state">Nenhum produto corresponde à pesquisa ou seção selecionada.</div>' : '<div class="empty-state">Sua lista está vazia. Adicione produtos para começar.</div>';
