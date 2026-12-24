@@ -2300,10 +2300,10 @@ function renderShopping() {
         <section class="shopping-category added-items-section ${window._addedItemsCollapsed===false?'':'is-collapsed'}">
           <h3><button type="button" class="shopping-category-toggle" data-added-toggle aria-expanded="${window._addedItemsCollapsed===false}"><span>Itens adicionados</span><small>${addedItems.length} itens</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           <div class="added-items-summary"><span>${addedItems.length} produtos</span><strong data-added-total>${money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>
-          <div class="added-category-summary">
+          <div class="added-category-summary" style="display:\${window._addedItemsCollapsed===false?'none':'grid'}">
             ${addedCategories.map(cat=>{const items=addedItems.filter(item=>(item.category||'Outros')===cat);return `<div data-added-category="${esc(cat)}"><span>${esc(cat)}</span><strong data-added-category-total>${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>`;}).join('')}
           </div>
-          <div class="added-items-details">
+          <div class="added-items-details" style="display:\${window._addedItemsCollapsed===false?'block':'none'}">
             ${addedCategories.map(cat=>{
               const items=addedItems.filter(item=>(item.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
               return `<div class="added-category-group" data-added-group="${esc(cat)}"><h4><span>${esc(cat)}</span><small data-added-group-total>${items.length} ${items.length===1?'item':'itens'} · ${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</small></h4>
@@ -2331,6 +2331,10 @@ function renderShopping() {
       window._addedItemsCollapsed = window._addedItemsCollapsed === false;
       const section = addedToggle.closest('.added-items-section');
       section?.classList.toggle('is-collapsed', window._addedItemsCollapsed);
+      const categorySummary=section?.querySelector('.added-category-summary');
+      const itemDetails=section?.querySelector('.added-items-details');
+      if(categorySummary)categorySummary.style.display=window._addedItemsCollapsed?'grid':'none';
+      if(itemDetails)itemDetails.style.display=window._addedItemsCollapsed?'none':'block';
       addedToggle.setAttribute('aria-expanded', String(!window._addedItemsCollapsed));
       return;
     }
@@ -2343,6 +2347,10 @@ function renderShopping() {
       const section = categoryToggle.closest('.shopping-category');
       const collapsed = window._collapsedShoppingCategories.has(category);
       section?.classList.toggle('is-collapsed', collapsed);
+      const categorySummary=section?.querySelector('.added-category-summary');
+      const itemDetails=section?.querySelector('.added-items-details');
+      if(categorySummary)categorySummary.style.display=window._addedItemsCollapsed?'grid':'none';
+      if(itemDetails)itemDetails.style.display=window._addedItemsCollapsed?'none':'block';
       categoryToggle.setAttribute('aria-expanded', String(!collapsed));
       return;
     }
@@ -3917,22 +3925,24 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
 
   // No iOS, o Safari pode alterar o scroll depois de fechar o teclado,
   // mesmo após o evento change. Reancora a linha editada durante a animação.
-  function preserveShoppingRowPosition(input) {
-    const row=input?.closest('.shop-item');
-    if(!row) return;
-    const targetTop=row.getBoundingClientRect().top;
-    [0,80,180,350,650,950].forEach(delay=>{
-      window.setTimeout(()=>{
-        if(!row.isConnected) return;
-        const drift=row.getBoundingClientRect().top-targetTop;
-        if(Math.abs(drift)>2) window.scrollBy(0,drift);
-      },delay);
-    });
+  let shoppingInputViewport={input:null,scrollY:0};
+  function rememberShoppingInputViewport(input) {
+    if(!input?.matches('[data-qty],[data-price]'))return;
+    const capture=()=>{
+      if(document.activeElement!==input)return;
+      shoppingInputViewport={input,scrollY:window.scrollY};
+    };
+    window.setTimeout(capture,350);
+    window.visualViewport?.addEventListener('resize',capture,{once:true});
   }
-
-  $('#shoppingItems').addEventListener('focusout',e=>{
-    if(e.target.matches('[data-qty],[data-price]')) preserveShoppingRowPosition(e.target);
-  });
+  function restoreShoppingInputViewport(input) {
+    if(shoppingInputViewport.input!==input)return;
+    const targetY=shoppingInputViewport.scrollY;
+    [80,180,350,650,950].forEach(delay=>window.setTimeout(()=>window.scrollTo(0,targetY),delay));
+    shoppingInputViewport={input:null,scrollY:0};
+  }
+  $('#shoppingItems').addEventListener('focusin',e=>rememberShoppingInputViewport(e.target));
+  $('#shoppingItems').addEventListener('focusout',e=>restoreShoppingInputViewport(e.target));
 
   $('#shoppingItems').addEventListener('input',e=>{
     const input=e.target;
