@@ -2285,7 +2285,7 @@ function renderShopping() {
               </div>
             </div>
             ${i.unit==='kg' ? `<select data-weight-mode="${i.id}" aria-label="Tipo de quantidade"><option value="weight" ${i.quantityMode!=='unit'?'selected':''}>Peso</option><option value="unit" ${i.quantityMode==='unit'?'selected':''}>Unidade</option></select>` : ''}
-            <div class="shop-measure-field shop-quantity-field"><label for="qty-${i.id}">Quantidade</label><div class="shop-measure-control"><input id="qty-${i.id}" type="${i.unit==='kg'&&i.quantityMode!=='unit'?'text':'number'}" ${i.unit==='kg'&&i.quantityMode!=='unit'?'inputmode="decimal"':'min="0" step="1"'} data-qty="${i.id}" value="${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty):i.qty}" placeholder="${i.unit==='kg'&&i.quantityMode!=='unit'?'0,000':'0'}" aria-label="Quantidade"><span class="shop-unit">${i.unit==='kg'&&i.quantityMode!=='unit'?'kg':unitLabel(i.unit)}</span></div></div>
+            <div class="shop-measure-field shop-quantity-field"><label for="qty-${i.id}">Quantidade</label><div class="shop-measure-control"><input id="qty-${i.id}" type="${i.unit==='kg'&&i.quantityMode!=='unit'?'text':'number'}" ${i.unit==='kg'&&i.quantityMode!=='unit'?'inputmode="decimal"':'min="0" step="1"'} data-qty="${i.id}" value="${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty):i.qty}" placeholder="${i.unit==='kg'&&i.quantityMode!=='unit'?'0,000':'0'}" aria-label="Quantidade"><span class="shop-unit">${i.unit==='kg'&&i.quantityMode!=='unit'?'kg':(i.unit||'un')}</span></div></div>
             ${i.unit==='kg'&&i.quantityMode!=='unit'?'<small class="weight-guidance">Informe o peso 0,000.</small>':''}
             <div class="shop-measure-field shop-price-field"><label for="price-${i.id}">Preço</label><input id="price-${i.id}" type="text" inputmode="numeric" data-price="${i.id}" value="${i.price?formatPriceValue(i.price):''}" placeholder="R$ 0,00" aria-label="Preço"></div>
             <span class="shop-total">${money(itemLineTotal(i))}</span>
@@ -2306,7 +2306,7 @@ function renderShopping() {
           <div class="added-items-details">
             ${addedCategories.map(cat=>{
               const items=addedItems.filter(item=>(item.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
-              return `<div class="added-category-group"><h4><span>${esc(cat)}</span><small>${items.length} ${items.length===1?'item':'itens'} · ${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</small></h4>
+              return `<div class="added-category-group" data-added-group="${esc(cat)}"><h4><span>${esc(cat)}</span><small data-added-group-total>${items.length} ${items.length===1?'item':'itens'} · ${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</small></h4>
                 ${items.map(i=>`<div class="added-shop-item">
                   <input type="checkbox" data-check="${i.id}" aria-label="Desmarcar ${esc(i.name)}" checked>
                   <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
@@ -2359,7 +2359,7 @@ function renderShopping() {
 
   const actionBar = document.createElement('div');
   actionBar.className = 'shopping-list-actions';
-  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct" aria-label="Adicionar novo produto" title="Adicionar novo produto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Adicionar novo produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary icon-only-action" id="addShoppingBarcode" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg></button><button type="button" class="btn secondary icon-only-action" id="openShoppingCalculator" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button>';
+  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct" aria-label="Adicionar Novo Produto" title="Adicionar Novo Produto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Adicionar Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary icon-only-action" id="addShoppingBarcode" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg></button><button type="button" class="btn secondary icon-only-action" id="openShoppingCalculator" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button>';
   $('#shoppingItems').prepend(actionBar);
   $('#importShoppingItems').addEventListener('click', importItemsIntoOpenList);
   $('#openShoppingCalculator').addEventListener('click', openShoppingCalculator);
@@ -2513,6 +2513,12 @@ function updateSummary() {
     const items=addedItems.filter(item=>(item.category||'Outros')===category);
     const amount=row.querySelector('[data-added-category-total]');
     if(amount)amount.textContent=money(items.reduce((sum,item)=>sum+itemLineTotal(item),0));
+  });
+  $('#shoppingItems [data-added-group]').forEach(group=>{
+    const category=group.dataset.addedGroup;
+    const items=addedItems.filter(item=>(item.category||'Outros')===category);
+    const total=group.querySelector('[data-added-group-total]');
+    if(total)total.textContent=items.length+' '+(items.length===1?'item':'itens')+' · '+money(items.reduce((sum,item)=>sum+itemLineTotal(item),0));
   });
 }
 
