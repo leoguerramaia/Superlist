@@ -2243,6 +2243,23 @@ function renderShopping() {
       }).join('')
     : l.items.length ? '<div class="empty-state">Nenhum produto corresponde à pesquisa ou seção selecionada.</div>' : '<div class="empty-state">Sua lista está vazia. Adicione produtos para começar.</div>';
 
+  $('#shoppingItems').querySelectorAll('.shop-name').forEach(name => {
+    name.setAttribute('role', 'button');
+    name.setAttribute('tabindex', '0');
+    name.setAttribute('aria-label', name.querySelector('strong')?.textContent?.trim() || 'Abrir opções do produto');
+  });
+  $('#shoppingItems').onclick = event => {
+    const name = event.target.closest('.shop-name');
+    if (!name || window.matchMedia('(min-width: 701px)').matches) return;
+    name.closest('.shop-item')?.classList.toggle('mobile-details-open');
+  };
+  $('#shoppingItems').onkeydown = event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.shop-name')) {
+      event.preventDefault();
+      event.target.closest('.shop-item')?.classList.toggle('mobile-details-open');
+    }
+  };
+
   const actionBar = document.createElement('div');
   actionBar.className = 'shopping-list-actions';
   actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary" id="addShoppingBarcode"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg> Ler Código de Barras</button>';
