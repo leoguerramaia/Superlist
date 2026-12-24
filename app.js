@@ -2195,14 +2195,15 @@ function renderShopping() {
   const activeItems = visibleItems.filter(item => !item.checked);
   const addedItems = visibleItems.filter(item => item.checked);
   let cats=sortedCategoryNames(activeItems.map(i=>i.category||'Outros'));
+  window._collapsedShoppingCategories ||= new Set();
 
   $('#shoppingItems').innerHTML=(cats.length || addedItems.length)
     ? cats.map(cat=>{
-        let its=visibleItems.filter(i=>(i.category||'Outros')===cat);
+        let its=activeItems.filter(i=>(i.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
         let subtotal=its.reduce((sum,item)=>sum+itemLineTotal(item),0);
 
-        return `<section class="shopping-category">
-          <h3>${esc(cat)} <small>${money(subtotal)}</small></h3>
+        return `<section class="shopping-category ${window._collapsedShoppingCategories.has(cat)?'is-collapsed':''}">
+          <h3><button type="button" class="shopping-category-toggle" data-category-toggle="${esc(cat)}" aria-expanded="${!window._collapsedShoppingCategories.has(cat)}"><span>${esc(cat)}</span><small>${money(subtotal)}</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           ${its.map(i=>`<div class="shop-item">
             <input type="checkbox" data-check="${i.id}" aria-label="Marcar ${esc(i.name)} como comprado" ${i.checked?'checked':''}>
             <div class="shop-name ${i.checked?'checked':''}">
@@ -2260,6 +2261,17 @@ function renderShopping() {
     name.setAttribute('aria-label', name.querySelector('strong')?.textContent?.trim() || 'Abrir opções do produto');
   });
   $('#shoppingItems').onclick = event => {
+    const categoryToggle = event.target.closest('[data-category-toggle]');
+    if (categoryToggle) {
+      const category = categoryToggle.dataset.categoryToggle;
+      if (window._collapsedShoppingCategories.has(category)) window._collapsedShoppingCategories.delete(category);
+      else window._collapsedShoppingCategories.add(category);
+      const section = categoryToggle.closest('.shopping-category');
+      const collapsed = window._collapsedShoppingCategories.has(category);
+      section?.classList.toggle('is-collapsed', collapsed);
+      categoryToggle.setAttribute('aria-expanded', String(!collapsed));
+      return;
+    }
     const name = event.target.closest('.shop-name');
     if (!name || window.matchMedia('(min-width: 701px)').matches) return;
     name.closest('.shop-item')?.classList.toggle('mobile-details-open');
