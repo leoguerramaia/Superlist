@@ -2192,9 +2192,11 @@ function renderShopping() {
     const productText=(item.name+' '+(item.brand||'')).toLocaleLowerCase('pt-BR');
     return productText.includes(search)&&(!department||(item.category||'Outros')===department);
   });
-  let cats=sortedCategoryNames(visibleItems.map(i=>i.category||'Outros'));
+  const activeItems = visibleItems.filter(item => !item.checked);
+  const addedItems = visibleItems.filter(item => item.checked);
+  let cats=sortedCategoryNames(activeItems.map(i=>i.category||'Outros'));
 
-  $('#shoppingItems').innerHTML=cats.length
+  $('#shoppingItems').innerHTML=(cats.length || addedItems.length)
     ? cats.map(cat=>{
         let its=visibleItems.filter(i=>(i.category||'Outros')===cat);
         let subtotal=its.reduce((sum,item)=>sum+itemLineTotal(item),0);
@@ -2240,7 +2242,16 @@ function renderShopping() {
             </div>
           </div>`).join('')}
         </section>`;
-      }).join('')
+      }).join('') + (addedItems.length ? `
+        <section class="shopping-category added-items-section">
+          <h3>Itens adicionados <small>${addedItems.length}</small></h3>
+          ${addedItems.map(i=>`<div class="added-shop-item">
+            <input type="checkbox" data-check="${i.id}" aria-label="Desmarcar ${esc(i.name)}" checked>
+            <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
+            <span class="added-shop-qty">${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty)+' kg':i.qty+' '+unitLabel(i.unit)}</span>
+            <span class="added-shop-price">${money(itemLineTotal(i))}</span>
+          </div>`).join('')}
+        </section>` : '')
     : l.items.length ? '<div class="empty-state">Nenhum produto corresponde à pesquisa ou seção selecionada.</div>' : '<div class="empty-state">Sua lista está vazia. Adicione produtos para começar.</div>';
 
   $('#shoppingItems').querySelectorAll('.shop-name').forEach(name => {
