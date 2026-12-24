@@ -3791,6 +3791,7 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
     const row=input.closest('.shop-item');
     if(row)row.querySelector('.shop-total').textContent=money(itemLineTotal(item));
     updateSummary();
+    save();
   });
 
   $('#shoppingItems').addEventListener('change',e=>{
