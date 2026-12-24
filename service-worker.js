@@ -1,5 +1,5 @@
 
-const CACHE = 'superlist-shell-v31';
+const CACHE = 'superlist-shell-v32';
 
 const ASSETS = [
   './',
