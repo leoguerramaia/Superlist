@@ -548,3 +548,27 @@ body.sidebar-open{overflow:hidden}
 @media (max-width: 390px) {
   .shopping-filters { grid-template-columns:minmax(0,1fr) 112px; }
 }
+
+
+/* Cabeçalhos de categoria clicáveis para recolher e expandir os produtos. */
+.shopping-category h3 { margin:0 0 7px; }
+.shopping-category-toggle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-height:38px;
+  padding:3px 0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+}
+.shopping-category-toggle > span:first-child { flex:1; }
+.shopping-category-toggle small { color:#8b9890; font:500 10px "DM Sans"; }
+.category-chevron { display:inline-block; color:#718078; font-size:18px; transition:transform .16s ease; }
+.shopping-category.is-collapsed .category-chevron { transform:rotate(-90deg); }
+.shopping-category.is-collapsed h3 { margin-bottom:0; }
+.shopping-category.is-collapsed .shop-item { display:none; }
