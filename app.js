@@ -1676,8 +1676,10 @@ item.category = selectedCategory;
 }));
 
 item.price = price;
+    item.priceBasis=item.unit==='g'?'kg':item.unit;
     if (item.unit === 'kg') item.weightKg = Number(d.weightKg) || 0;
     item.estimate = price;
+    item.estimateBasis=item.priceBasis;
 
     savePrice(item);
     save();
@@ -2315,7 +2317,7 @@ function renderShopping() {
                   return brands.length ? `<select class="list-brand-select" data-item-brand="${i.id}" aria-label="Marca do produto"><option value="">Marca</option>${brands.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('')}</select>` : '';
                 })()}
                 <small>
-                  ${unitLabel(i.unit)}
+                  ${i.unit==='g'?'Preço por kg':unitLabel(i.unit)}
                   ${i.productId?'· cadastrado':'· revisar produto'}
                   ${(()=>{const last=i.productId?latestPrice(i.productId,l.storeId):null;if(last)return ' · último preço cadastrado '+money(last.price)+(last.date?' · '+dateBR(last.date):'');return i.estimate?' · previsão '+money(i.estimate):'';})()}
                   ${(()=>{
@@ -2328,7 +2330,7 @@ function renderShopping() {
             ${i.unit==='kg' ? `<select data-weight-mode="${i.id}" aria-label="Tipo de quantidade"><option value="weight" ${i.quantityMode!=='unit'?'selected':''}>Peso</option><option value="unit" ${i.quantityMode==='unit'?'selected':''}>Unidade</option></select>` : ''}
             <div class="shop-measure-field shop-quantity-field"><label for="qty-${i.id}">Quantidade</label><div class="shop-measure-control"><input id="qty-${i.id}" type="${i.unit==='kg'&&i.quantityMode!=='unit'?'text':'number'}" ${i.unit==='kg'&&i.quantityMode!=='unit'?'inputmode="decimal"':'min="0" step="1"'} data-qty="${i.id}" value="${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty):i.qty}" placeholder="${i.unit==='kg'&&i.quantityMode!=='unit'?'0,000':'0'}" aria-label="Quantidade"><span class="shop-unit">${i.unit==='kg'&&i.quantityMode!=='unit'?'kg':(i.unit||'un')}</span></div></div>
             ${i.unit==='kg'&&i.quantityMode!=='unit'?'<small class="weight-guidance">Informe o peso 0,000.</small>':''}
-            <div class="shop-measure-field shop-price-field"><label for="price-${i.id}">Preço</label><input id="price-${i.id}" type="text" inputmode="numeric" data-price="${i.id}" value="${i.price?formatPriceValue(i.price):''}" placeholder="R$ 0,00" aria-label="Preço"></div>
+            <div class="shop-measure-field shop-price-field"><label for="price-${i.id}">${i.unit==='g'?'Preço por kg':'Preço'}</label><input id="price-${i.id}" type="text" inputmode="numeric" data-price="${i.id}" value="${i.price?formatPriceValue(i.price):''}" placeholder="${i.unit==='g'?'R$ 0,00/kg':'R$ 0,00'}" aria-label="${i.unit==='g'?'Preço por quilo':'Preço'}"></div>
             <span class="shop-total">${money(itemLineTotal(i))}</span>
             <div class="shop-actions">
               <button type="button" class="scan-btn" data-scan="${i.id}" title="Associar código de barras" aria-label="Associar código de barras de ${esc(i.name)}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M18 5v14M21 5v14"/></svg></button>
@@ -2351,7 +2353,7 @@ function renderShopping() {
                 ${items.map(i=>`<div class="added-shop-item">
                   <input type="checkbox" data-check="${i.id}" aria-label="Desmarcar ${esc(i.name)}" checked>
                   <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
-                  <span class="added-shop-qty">${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty)+' kg':i.qty+' '+unitLabel(i.unit)}</span>
+                  <span class="added-shop-qty">${i.unit==='kg'&&i.quantityMode!=='unit'?formatWeightMilli(i.weightKg??i.qty)+' kg':i.unit==='g'?i.qty+' g':i.qty+' '+unitLabel(i.unit)}</span>
                   <span class="added-shop-price">${money(itemLineTotal(i))}</span>
                   <button type="button" class="scan-btn added-shop-edit" data-edit-shopping-item="${i.id}" aria-label="Editar ${esc(i.name)}" title="Editar produto">✎</button>
                 </div>`).join('')}
@@ -4052,7 +4054,9 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
     const item=currentList?.items.find(i=>String(i.id)===String(input.dataset.price));
     if(!item)return;
     item.price=parsePriceEntry(input.value);
+    item.priceBasis=item.unit==='g'?'kg':item.unit;
     item.estimate=item.price;
+      item.estimateBasis=item.priceBasis;
     const row=input.closest('.shop-item');
     if(row)row.querySelector('.shop-total').textContent=money(itemLineTotal(item));
     updateSummary();
@@ -4096,7 +4100,9 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
       }
       if(priceField) {
         item.price=parsePriceEntry(priceField.value);
+        item.priceBasis=item.unit==='g'?'kg':item.unit;
         item.estimate=item.price;
+      item.estimateBasis=item.priceBasis;
         savePrice(item);
       }
       item.checked=e.target.checked;
@@ -4113,7 +4119,9 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
 
     if(e.target.dataset.price) {
       item.price=parsePriceEntry(e.target.value);
+      item.priceBasis=item.unit==='g'?'kg':item.unit;
       item.estimate=item.price;
+      item.estimateBasis=item.priceBasis;
       savePrice(item);
     }
 
