@@ -572,3 +572,27 @@ body.sidebar-open{overflow:hidden}
 .shopping-category.is-collapsed .category-chevron { transform:rotate(-90deg); }
 .shopping-category.is-collapsed h3 { margin-bottom:0; }
 .shopping-category.is-collapsed .shop-item { display:none; }
+
+
+/* Quantidade, preço e total lado a lado na linha compacta da compra. */
+@media (max-width: 700px) {
+  .shop-item {
+    grid-template-columns:22px minmax(58px,.78fr) minmax(76px,1fr) minmax(58px,.72fr);
+    column-gap:7px;
+    row-gap:7px;
+  }
+  .shop-item [data-qty] { grid-column:2; grid-row:2; }
+  .shop-item [data-price] { grid-column:3; grid-row:2; }
+  .shop-item .shop-total {
+    grid-column:4;
+    grid-row:2;
+    min-width:0;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .shop-item input:not([type="checkbox"]) { width:100%; min-width:0; }
+}
+@media (max-width: 390px) {
+  .shop-item { grid-template-columns:20px minmax(54px,.75fr) minmax(70px,1fr) minmax(52px,.7fr); column-gap:5px; }
+  .shop-item .shop-total { font-size:10px; }
+}
