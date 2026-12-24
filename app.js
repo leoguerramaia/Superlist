@@ -4046,6 +4046,18 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
     if(!item)return;
 
     if(e.target.dataset.check) {
+      const row=e.target.closest('.shop-item');
+      const quantityField=row?.querySelector('[data-qty]');
+      const priceField=row?.querySelector('[data-price]');
+      if(quantityField) {
+        if(item.unit==='kg'&&item.quantityMode!=='unit') item.weightKg=parseWeightMilli(quantityField.value);
+        else item.qty=Math.max(0,Math.round(Number(quantityField.value)||0));
+      }
+      if(priceField) {
+        item.price=parsePriceEntry(priceField.value);
+        item.estimate=item.price;
+        savePrice(item);
+      }
       item.checked=e.target.checked;
       if(item.checked)window._addedItemsCollapsed=false;
       save();
