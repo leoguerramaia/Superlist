@@ -749,3 +749,13 @@ body.sidebar-open{overflow:hidden}
   .shop-item .shop-measure-field label { font-size:7px; }
   .shop-item .shop-unit { font-size:9px; }
 }
+
+
+/* Resumo e cabeçalhos dos itens adicionados: texto e valores em colunas separadas. */
+.added-category-summary { display:grid; gap:0; width:100%; }
+.added-category-summary>div { display:grid!important; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; padding:9px 0; }
+.added-category-summary>div>span { min-width:0; overflow-wrap:anywhere; }
+.added-category-summary>div>strong { text-align:right; white-space:nowrap; }
+.added-category-group h4 { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:12px; width:100%; }
+.added-category-group h4>span { min-width:0; overflow-wrap:anywhere; }
+.added-category-group h4>small { text-align:right; white-space:nowrap; }
