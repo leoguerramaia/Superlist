@@ -2206,7 +2206,8 @@ function importItemsIntoOpenList() {
 }
 
 function renderShopping() {
-  let l=currentList;
+  let l=currentList ? (db.lists.find(list=>String(list.id)===String(currentList.id)) || currentList) : null;
+  currentList=l;
 
   $('#shoppingTitle').textContent=l.name;
   $('#shoppingMeta').innerHTML=`Criada em ${dateBR(l.created)} · ${l.items.length} produtos${l.createdByName || l.lastEditedByName ? `<span class="shopping-authorship"><span>Criada por ${esc(l.createdByName || 'Membro da família')}</span><span>Última alteração por ${esc(l.lastEditedByName || l.createdByName || 'Membro da família')}</span></span>` : ''}`;
