@@ -763,3 +763,10 @@ body.sidebar-open{overflow:hidden}
 
 .shopping-list-actions #exportPendingItems { display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:normal; line-height:1.25; }
 @media(max-width:700px) { .shopping-list-actions #exportPendingItems { min-width:0; padding:8px; font-size:11px; } }
+
+
+/* iOS Safari amplia o layout quando campos editáveis têm fonte menor que 16px. */
+@media(max-width:700px) {
+  .shop-item .shop-measure-control input,
+  .shop-item [data-weight-mode] { font-size:16px!important; }
+}
