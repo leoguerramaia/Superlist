@@ -482,3 +482,34 @@ body.sidebar-open{overflow:hidden}
   .shop-item { grid-template-columns: 22px minmax(0,1fr) 64px 78px auto; gap: 5px; }
   .shop-item input, .shop-item select { padding: 7px 5px; }
 }
+
+
+/* Lista compacta no celular: produto, quantidade e preço; ações sob demanda. */
+@media (max-width: 700px) {
+  .shop-item {
+    display:grid;
+    grid-template-columns:24px minmax(0,1fr) minmax(72px,0.7fr) minmax(88px,0.9fr);
+    gap:8px;
+    align-items:center;
+  }
+  .shop-item > input[type="checkbox"] { grid-column:1; grid-row:1; }
+  .shop-item > .shop-name { grid-column:2 / -1; grid-row:1; cursor:pointer; }
+  .shop-item [data-qty] { grid-column:2; grid-row:2; }
+  .shop-item [data-price] { grid-column:3; grid-row:2; }
+  .shop-item .shop-total { grid-column:4; grid-row:2; text-align:right; }
+  .shop-item [data-weight-mode], .shop-item .weight-guidance,
+  .shop-item .shop-actions, .shop-item .list-brand-select,
+  .shop-item .shop-name-text small { display:none; }
+  .shop-item.mobile-details-open [data-weight-mode],
+  .shop-item.mobile-details-open .weight-guidance,
+  .shop-item.mobile-details-open .shop-actions,
+  .shop-item.mobile-details-open .list-brand-select,
+  .shop-item.mobile-details-open .shop-name-text small { display:flex; }
+  .shop-item.mobile-details-open [data-weight-mode] { grid-column:2 / -1; grid-row:3; }
+  .shop-item.mobile-details-open .weight-guidance { grid-column:2 / -1; grid-row:4; }
+  .shop-item.mobile-details-open .shop-actions { grid-column:2 / -1; grid-row:5; justify-content:flex-end; }
+  .shop-item.mobile-details-open .shop-name-text small { display:block; }
+}
+@media (max-width: 390px) {
+  .shop-item { grid-template-columns:22px minmax(0,1fr) minmax(65px,.7fr) minmax(78px,.9fr); gap:6px; }
+}
