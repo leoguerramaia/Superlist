@@ -2253,7 +2253,7 @@ function renderShopping() {
         const categoryChecked=categoryItems.filter(item=>item.checked).length;
 
         return `<section class="shopping-category ${window._collapsedShoppingCategories.has(cat)?'is-collapsed':''}">
-          <h3><button type="button" class="shopping-category-toggle" data-category-toggle="${esc(cat)}" aria-expanded="${!window._collapsedShoppingCategories.has(cat)}"><span>${esc(cat)}</span><small class="category-progress">${categoryChecked}/${categoryItems.length} itens</small><small>${money(subtotal)}</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
+          <h3><button type="button" class="shopping-category-toggle" data-category-toggle="${esc(cat)}" aria-expanded="${!window._collapsedShoppingCategories.has(cat)}"><span>${esc(cat)}</span><span class="category-progress" aria-label="${categoryChecked} de ${categoryItems.length} itens comprados">${categoryChecked}/${categoryItems.length}</span><small>${money(subtotal)}</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           ${its.map(i=>`<div class="shop-item">
             <input type="checkbox" data-check="${i.id}" aria-label="Marcar ${esc(i.name)} como comprado" ${i.checked?'checked':''}>
             <div class="shop-name ${i.checked?'checked':''}">
