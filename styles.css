@@ -626,3 +626,20 @@ body.sidebar-open{overflow:hidden}
 
 .category-progress { color:var(--green)!important; font-weight:700!important; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .shopping-category-toggle { gap:8px; }
+
+.shopping-category-toggle .category-progress {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:28px;
+  padding:4px 9px;
+  border-radius:999px;
+  background:#e8f4ed;
+  color:#176b52!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+@media(max-width:700px) {
+  .shopping-category-toggle { flex-wrap:wrap; }
+  .shopping-category-toggle .category-progress { margin-left:auto; }
+}
