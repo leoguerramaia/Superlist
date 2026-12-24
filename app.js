@@ -462,10 +462,22 @@ function parseWeightMilli(value) {
   return digits ? Number(digits)/1000 : 0;
 }
 function itemMeasure(item) {
-  return item.unit === 'kg' && item.quantityMode !== 'unit' ? (Number(item.weightKg ?? item.qty) || 0) : (Number(item.qty) || 0);
+  if(item.unit==='kg'&&item.quantityMode!=='unit')return Number(item.weightKg??item.qty)||0;
+  if(item.unit==='g')return (Number(item.qty)||0)/1000;
+  return Number(item.qty)||0;
+}
+function priceForItemMeasure(item,value,basis) {
+  const amount=Number(value)||0;
+  return item.unit==='g'&&basis!=='kg'?amount*1000:amount;
+}
+function applyPriceEstimate(item,history) {
+  if(!history)return;
+  const sourceUnit=history.unit||item.unit;
+  item.estimate=priceForItemMeasure(item,history.price,sourceUnit==='g'?'g':'kg');
+  item.estimateBasis='kg';
 }
 function itemLineTotal(item) {
-  return itemMeasure(item) * (Number(item.price) || 0);
+  return itemMeasure(item) * priceForItemMeasure(item,item.price,item.priceBasis);
 }
 function listTotal(l) {
   return (l.items || []).reduce((sum, item) => sum + itemLineTotal(item), 0);
@@ -1182,7 +1194,7 @@ function createListModal() {
     const name = form.elements.name.value.trim(), storeId = form.elements.storeId.value;
     if (!name) { form.elements.name.focus(); return toast('Informe o nome da lista.'); }
     if (!storeId) return toast('Selecione um supermercado.');
-    items.forEach(item => { const history = latestPrice(item.productId, storeId); if (history) item.estimate = history.price; });
+    items.forEach(item => applyPriceEstimate(item,latestPrice(item.productId,storeId)));
     const memberId=window.SuperlistCloud?.currentUserId?.()||'';
     const memberName=window.SuperlistCloud?.currentUserName?.()||window.SuperlistCloud?.currentUserEmail?.()||'Membro da família';
     const list = { id:uid(), name, storeId, created:today(), createdBy:memberId, createdByName:memberName, lastEditedBy:memberId, lastEditedByName:memberName, lastEditedAt:new Date().toISOString(), done:false, items };
@@ -1748,9 +1760,10 @@ function addProductToCurrentList(product, qty = 1, brand = '', unit = '') {
       weightKg: (unit || product.unit) === 'kg' ? qty : null,
       quantityMode: 'weight',
       price: 0,
-      estimate: previous?.price || 0,
+      estimate: 0,
       checked: false
     };
+    applyPriceEstimate(addedItem,previous);
     currentList.items.push(addedItem);
 
     toast('Produto adicionado à compra!');
@@ -2226,7 +2239,7 @@ function importItemsIntoOpenList() {
       const brand=formatDisplayName(row.brand||'');
       if(brand){product.brands=Array.isArray(product.brands)?product.brands:[];if(!product.brands.some(value=>value.toLocaleLowerCase('pt-BR')===brand.toLocaleLowerCase('pt-BR')))product.brands.push(brand);}
       const item={id:uid(),productId:product.id,name:product.name,category:product.category||'Outros',unit:row.unit||product.unit||'un',qty:Number(row.quantity),brand,price:0,checked:false};
-      const history=latestPrice(item.productId,target.storeId);if(history)item.estimate=history.price;
+      const history=latestPrice(item.productId,target.storeId);applyPriceEstimate(item,history);
       return item;
     });
     target.items.push(...added);save();closeModal();currentList=db.lists.find(list=>list.id===listId);renderShopping();toast(added.length+' produto(s) adicionados à lista.');
@@ -2440,7 +2453,7 @@ function openExportPendingItems() {
     const items=pending.map(item=>{
       const copy={...item,id:uid(),checked:false};
       const latest=copy.productId?latestPrice(copy.productId,storeId):null;
-      if(latest)copy.estimate=latest.price;
+      applyPriceEstimate(copy,latest);
       return copy;
     });
     const list={id:uid(),name,storeId,created:today(),createdBy:memberId,createdByName:memberName,lastEditedBy:memberId,lastEditedByName:memberName,lastEditedAt:new Date().toISOString(),done:false,items};
@@ -2569,7 +2582,7 @@ function updateSummary() {
   if(!l)return;
 
   let total=listTotal(l);
-  let estimate=l.items.reduce((sum,item)=>sum+itemMeasure(item)*(Number(item.estimate)||Number(item.price)||0),0);
+  let estimate=l.items.reduce((sum,item)=>{const value=Number(item.estimate)||Number(item.price)||0;const basis=Number(item.estimate)?item.estimateBasis:item.priceBasis;return sum+itemMeasure(item)*priceForItemMeasure(item,value,basis);},0);
 
   $('#summaryItems').textContent=l.items.length;
   $('#summaryChecked').textContent=l.items.filter(i=>i.checked).length;
@@ -2622,7 +2635,7 @@ function savePrice(item) {
     storeId:currentList.storeId,
     date:today(),
     price:Number(item.price),
-    unit:item.unit,
+    unit:item.unit==='g'?'kg':item.unit,
     netAmount:productPackageMeasure(product,item.brand).netAmount||1,
     netUnit:productPackageMeasure(product,item.brand).netUnit||item.unit
   };
