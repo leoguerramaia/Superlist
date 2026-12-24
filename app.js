@@ -2319,7 +2319,7 @@ function renderShopping() {
                 <small>
                   ${i.unit==='g'?'Preço por kg':unitLabel(i.unit)}
                   ${i.productId?'· cadastrado':'· revisar produto'}
-                  ${(()=>{const last=i.productId?latestPrice(i.productId,l.storeId):null;if(last)return ' · último preço cadastrado '+money(last.price)+(last.date?' · '+dateBR(last.date):'');return i.estimate?' · previsão '+money(i.estimate):'';})()}
+                  ${(()=>{const last=i.productId?latestPrice(i.productId,l.storeId):null;if(last)return ' · último preço cadastrado '+money(priceForItemMeasure(i,last.price,last.unit==='g'?'g':'kg'))+(last.date?' · '+dateBR(last.date):'');return i.estimate?' · previsão '+money(i.estimate):'';})()}
                   ${(()=>{
                     let p=db.products.find(p=>p.id===i.productId);
                     if(!p)return '';const pack=productPackageMeasure(p,i.brand);return pack.netAmount>1?' · embalagem '+pack.netAmount+' '+pack.netUnit:'';
