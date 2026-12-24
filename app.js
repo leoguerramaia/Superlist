@@ -4042,13 +4042,14 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
     let id=e.target.dataset.check||e.target.dataset.qty||e.target.dataset.price;
     if(!id)return;
 
-    let item=l.items.find(i=>i.id===id);
+    let item=l.items.find(i=>String(i.id)===String(id));
     if(!item)return;
 
     if(e.target.dataset.check) {
       item.checked=e.target.checked;
-      renderShopping();
+      if(item.checked)window._addedItemsCollapsed=false;
       save();
+      renderShopping();
       return;
     }
 
