@@ -2229,6 +2229,13 @@ function renderShopping() {
   const addedItems = visibleItems.filter(item => item.checked).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
   let cats=sortedCategoryNames(activeItems.map(i=>i.category||'Outros'));
   window._collapsedShoppingCategories ||= new Set();
+  window._initializedShoppingCategories ||= new Set();
+  cats.forEach(category => {
+    if (!window._initializedShoppingCategories.has(category)) {
+      window._collapsedShoppingCategories.add(category);
+      window._initializedShoppingCategories.add(category);
+    }
+  });
 
   $('#shoppingItems').innerHTML=(cats.length || addedItems.length)
     ? cats.map(cat=>{
@@ -2298,6 +2305,7 @@ function renderShopping() {
     const categoryToggle = event.target.closest('[data-category-toggle]');
     if (categoryToggle) {
       const category = categoryToggle.dataset.categoryToggle;
+      window._initializedShoppingCategories.add(category);
       if (window._collapsedShoppingCategories.has(category)) window._collapsedShoppingCategories.delete(category);
       else window._collapsedShoppingCategories.add(category);
       const section = categoryToggle.closest('.shopping-category');
