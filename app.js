@@ -2367,12 +2367,61 @@ function renderShopping() {
 
   const actionBar = document.createElement('div');
   actionBar.className = 'shopping-list-actions';
-  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct" aria-label="Adicionar Novo Produto" title="Adicionar Novo Produto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Adicionar Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary icon-only-action" id="addShoppingBarcode" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg></button><button type="button" class="btn secondary icon-only-action" id="openShoppingCalculator" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button>';
+  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct" aria-label="Adicionar Novo Produto" title="Adicionar Novo Produto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Adicionar Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary icon-only-action" id="addShoppingBarcode" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg></button><button type="button" class="btn secondary icon-only-action" id="openShoppingCalculator" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button><button type="button" class="btn secondary" id="exportPendingItems" title="Criar uma nova lista com os itens pendentes" aria-label="Criar nova lista com itens pendentes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Nova lista com pendentes</button>';
   $('#shoppingItems').prepend(actionBar);
   $('#importShoppingItems').addEventListener('click', importItemsIntoOpenList);
   $('#openShoppingCalculator').addEventListener('click', openShoppingCalculator);
+  $('#exportPendingItems').addEventListener('click', openExportPendingItems);
   hydrateProductBrandPhotos();
   updateSummary();
+}
+
+
+
+function openExportPendingItems() {
+  const source=currentList;
+  if(!source)return;
+  const pending=(source.items||[]).filter(item=>!item.checked);
+  if(!pending.length){toast('Não há itens pendentes nesta lista.');return;}
+  const options=(db.stores||[]).map(store=>'<option value="'+esc(store.id)+'" '+(String(store.id)===String(source.storeId)?'selected':'')+'>'+esc(store.name)+'</option>').join('');
+  openModal('Nova lista com itens pendentes',
+    '<form id="exportPendingForm">'+
+      '<p class="muted">'+pending.length+' itens pendentes serão copiados para a nova lista. A lista atual será mantida.</p>'+
+      '<div class="field"><label for="exportPendingName">Nome da nova lista</label><input id="exportPendingName" name="name" maxlength="80" required placeholder="Ex.: Itens que faltaram">'+
+      '<small id="exportPendingDuplicate" class="helper danger" style="display:none">Já existe uma lista com esse nome. Altere o nome para continuar.</small></div>'+
+      '<div class="field"><label for="exportPendingStore">Supermercado</label><select id="exportPendingStore" name="storeId" required><option value="">Selecionar supermercado</option>'+options+'</select></div>'+
+      '<div class="form-actions"><button type="button" class="btn secondary" data-cancel>Cancelar</button><button type="submit" class="btn primary">Criar lista</button></div>'+
+    '</form>');
+  const form=$('#exportPendingForm');
+  const nameInput=$('#exportPendingName');
+  const duplicateHint=$('#exportPendingDuplicate');
+  const normalize=value=>String(value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ');
+  nameInput.addEventListener('input',()=>{
+    const duplicate=(db.lists||[]).some(list=>String(list.id)!==String(source.id)&&normalize(list.name)===normalize(nameInput.value));
+    duplicateHint.style.display=duplicate?'block':'none';
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const name=nameInput.value.trim();
+    const storeId=form.elements.storeId.value;
+    const duplicate=(db.lists||[]).some(list=>normalize(list.name)===normalize(name));
+    if(duplicate){duplicateHint.style.display='block';nameInput.focus();return;}
+    const memberId=window.SuperlistCloud?.currentUserId?.()||'';
+    const memberName=window.SuperlistCloud?.currentUserName?.()||window.SuperlistCloud?.currentUserEmail?.()||'Membro da família';
+    const items=pending.map(item=>{
+      const copy={...item,id:uid(),checked:false};
+      const latest=copy.productId?latestPrice(copy.productId,storeId):null;
+      if(latest)copy.estimate=latest.price;
+      return copy;
+    });
+    const list={id:uid(),name,storeId,created:today(),createdBy:memberId,createdByName:memberName,lastEditedBy:memberId,lastEditedByName:memberName,lastEditedAt:new Date().toISOString(),done:false,items};
+    db.lists.push(list);
+    save();
+    closeModal();
+    openList(list.id);
+    toast('Nova lista criada com '+items.length+' itens pendentes.');
+  });
 }
 
 
