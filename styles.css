@@ -671,3 +671,33 @@ body.sidebar-open{overflow:hidden}
 
 .added-items-summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0 9px; color:#75847b; font-size:11px; }
 .added-items-summary strong { color:var(--green); font-size:12px; font-variant-numeric:tabular-nums; }
+
+
+/* Linha única de produto no celular: nome, quantidade, preço e total. */
+@media (max-width: 700px) {
+  .shop-item {
+    grid-template-columns:18px minmax(70px,1.55fr) minmax(48px,.72fr) minmax(62px,.88fr) minmax(48px,.75fr);
+    column-gap:5px;
+    row-gap:6px;
+    padding:10px 0;
+  }
+  .shop-item > input[type="checkbox"] { grid-column:1; grid-row:1; width:16px; height:16px; }
+  .shop-item > .shop-name { grid-column:2; grid-row:1; min-width:0; }
+  .shop-item [data-qty] { grid-column:3; grid-row:1; min-width:0; }
+  .shop-item [data-price] { grid-column:4; grid-row:1; min-width:0; }
+  .shop-item .shop-total { grid-column:5; grid-row:1; min-width:0; font-size:10px; }
+  .shop-item .shop-name-text strong { font-size:11px; line-height:1.2; overflow-wrap:anywhere; }
+  .shop-item .list-product-thumb { width:25px; height:25px; flex-basis:25px; border-radius:6px; }
+  .shop-item .shop-name { gap:5px; }
+  .shop-item [data-qty], .shop-item [data-price] { height:36px; min-height:36px; padding:5px 4px; font-size:14px; }
+  .shop-item.mobile-details-open [data-weight-mode] { grid-column:2 / -1; grid-row:2; }
+  .shop-item.mobile-details-open .weight-guidance { grid-column:2 / -1; grid-row:3; }
+  .shop-item.mobile-details-open .shop-actions { grid-column:2 / -1; grid-row:4; }
+  .shop-item.mobile-details-open .shop-name-text small { display:block; grid-column:2 / -1; }
+}
+@media (max-width: 390px) {
+  .shop-item { grid-template-columns:16px minmax(58px,1.35fr) minmax(44px,.68fr) minmax(54px,.82fr) minmax(46px,.7fr); column-gap:4px; }
+  .shop-item .shop-name-text strong { font-size:10px; }
+  .shop-item .shop-total { font-size:9px; }
+  .shop-item [data-qty], .shop-item [data-price] { font-size:13px; padding-left:3px; padding-right:3px; }
+}
