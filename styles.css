@@ -643,3 +643,12 @@ body.sidebar-open{overflow:hidden}
   .shopping-category-toggle { flex-wrap:wrap; }
   .shopping-category-toggle .category-progress { margin-left:auto; }
 }
+
+.shopping-category-toggle .category-progress {
+ display:inline-flex!important; align-items:center; justify-content:center;
+ min-width:50px; min-height:28px; padding:4px 9px; border-radius:999px;
+ background:#e8f4ed; color:#176b52!important; font-size:12px!important;
+ font-weight:800!important; line-height:1; white-space:nowrap; flex:0 0 auto;
+}
+.shopping-category-toggle { display:flex; width:100%; align-items:center; }
+.shopping-category-toggle > span:first-child { flex:1 1 auto; min-width:0; }
