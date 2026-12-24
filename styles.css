@@ -666,3 +666,5 @@ body.sidebar-open{overflow:hidden}
   .shopping-list-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .shopping-list-actions .btn { min-height:46px; }
 }
+
+.added-items-section.is-collapsed .added-shop-item { display:none; }
