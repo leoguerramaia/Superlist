@@ -457,20 +457,16 @@ body.sidebar-open{overflow:hidden}
   .shopping-list-actions .btn { width: 100%; padding: 10px 8px; font-size: 13px; }
   .shopping-category { padding: 12px; min-width: 0; }
   .shopping-category h3 { font-size: 14px; margin-bottom: 4px; }
-  .shop-item {
-    grid-template-columns: 24px minmax(0,1fr) 72px 86px auto;
-    grid-template-areas: "check name name name actions" "check qty price total actions";
-    gap: 7px;
-    align-items: center;
-    padding: 10px 0;
-  }
-  .shop-item > :nth-child(1) { grid-area: check; }
-  .shop-item > :nth-child(2) { grid-area: name; min-width: 0; }
-  .shop-item > :nth-child(3) { grid-area: qty; }
-  .shop-item > :nth-child(4) { grid-area: price; }
-  .shop-item > :nth-child(5) { grid-area: total; white-space: nowrap; }
-  .shop-item > :nth-child(n+6) { grid-area: actions; }
-  .shop-item input, .shop-item select { width: 100%; min-width: 0; min-height: 42px; font-size: 16px; padding: 8px; }
+  .shop-item { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 0; }
+  .shop-item > input[type="checkbox"] { flex:0 0 22px; width:22px; min-height:22px; }
+  .shop-item .shop-name { flex:1 1 calc(100% - 34px); min-width:0; }
+  .shop-item [data-weight-mode] { flex:1 1 100%; }
+  .shop-item [data-qty], .shop-item [data-price] { flex:1 1 30%; min-width:0; }
+  .shop-item .weight-guidance { flex:1 1 100%; margin:0; }
+  .shop-item .shop-total { flex:0 0 auto; margin-left:auto; white-space:nowrap; }
+  .shop-item .shop-actions { display:flex; gap:6px; margin-left:auto; }
+  .shop-item .shop-actions .scan-btn { width:40px; height:40px; }
+  .shop-item input:not([type="checkbox"]), .shop-item select { min-height:44px; font-size:16px; padding:8px; }
   .shop-name-text strong { font-size: 13px; }
   .shop-name-text small { font-size: 11px; }
   .shop-total { font-size: 11px; }
