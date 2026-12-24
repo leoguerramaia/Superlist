@@ -501,17 +501,45 @@ function markListSeenByCurrentUser(list) {
 }
 
 function renderLists() {
-  let q=($('#listSearch')?.value||'').toLowerCase();
-  let f=$('#listFilter')?.value||'all';
-  let ls=[...db.lists]
-    .filter(l=>l.name.toLowerCase().includes(q)&&(f==='all'||(f==='done'?l.done:!l.done)))
-    .sort((a,b)=>b.created.localeCompare(a.created));
-
-  $('#allLists').innerHTML=ls.length
-    ? ls.map(l=>`<article class="list-card ${isListUpdatedForCurrentUser(l)?'family-updated':''}" data-open-list="${l.id}">${listCardInner(l).replace('<h3>', '<div class="list-card-title-row"><h3>').replace('</h3>', '</h3><div class="list-card-actions"><button type="button" class="list-card-action" data-rename-list="${l.id}" aria-label="Renomear lista" title="Renomear lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="list-card-action danger" data-delete-list="${l.id}" aria-label="Excluir lista" title="Excluir lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>')}</article>`).join('')
+  const q=($('#listSearch')?.value||'').trim().toLocaleLowerCase('pt-BR');
+  const filter=$('#listFilter')?.value||'all';
+  const lists=[...db.lists]
+    .filter(list=>String(list.name||'').toLocaleLowerCase('pt-BR').includes(q)&&(filter==='all'||(filter==='done'?list.done:!list.done)))
+    .sort((a,b)=>{
+      const createdA=Date.parse(a.createdAt||a.created||'')||0;
+      const createdB=Date.parse(b.createdAt||b.created||'')||0;
+      return createdB-createdA||(Date.parse(b.lastEditedAt||'')||0)-(Date.parse(a.lastEditedAt||'')||0);
+    });
+  const groups=[
+    {key:'open',title:'Em andamento',items:lists.filter(list=>!list.done)},
+    {key:'done',title:'Concluídas',items:lists.filter(list=>!!list.done)}
+  ].filter(group=>filter==='all'||(filter==='done'?group.key==='done':group.key==='open'));
+  window._collapsedListGroups ||= new Set();
+  const renderCard=list=>`<article class="list-card ${isListUpdatedForCurrentUser(list)?'family-updated':''}" data-open-list="${list.id}">${listCardInner(list).replace('<h3>', '<div class="list-card-title-row"><h3>').replace('</h3>', '</h3><div class="list-card-actions"><button type="button" class="list-card-action" data-rename-list="${list.id}" aria-label="Renomear lista" title="Renomear lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button><button type="button" class="list-card-action danger" data-delete-list="${list.id}" aria-label="Excluir lista" title="Excluir lista"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>')}</article>`;
+  $('#allLists').innerHTML=lists.length
+    ? groups.map(group=>{
+        const collapsed=window._collapsedListGroups.has(group.key);
+        const emptyText=group.key==='done'?'Nenhuma lista concluída ainda.':'Nenhuma lista em andamento.';
+        return `<section class="list-status-group ${collapsed?'is-collapsed':''}" data-list-group="${group.key}">
+          <h2><button type="button" class="list-status-toggle" data-list-group-toggle="${group.key}" aria-expanded="${!collapsed}"><span>${group.title}</span><small>${group.items.length} ${group.items.length===1?'lista':'listas'}</small><span class="list-status-chevron" aria-hidden="true">⌄</span></button></h2>
+          <div class="list-status-content">${group.items.length?group.items.map(renderCard).join(''):`<p class="list-status-empty">${emptyText}</p>`}</div>
+        </section>`;
+      }).join('')
     : '<div class="empty-state">Nenhuma lista encontrada. Clique em “Nova lista” para começar.</div>';
-  $('#allLists').querySelectorAll('.list-card').forEach((card,index)=>{
-    const list=ls[index];
+
+  $('#allLists').querySelectorAll('[data-list-group-toggle]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const key=button.dataset.listGroupToggle;
+      const group=button.closest('.list-status-group');
+      const collapsed=!window._collapsedListGroups.has(key);
+      if(collapsed)window._collapsedListGroups.add(key);else window._collapsedListGroups.delete(key);
+      group?.classList.toggle('is-collapsed',collapsed);
+      button.setAttribute('aria-expanded',String(!collapsed));
+    });
+  });
+  $('#allLists').querySelectorAll('.list-card').forEach(card=>{
+    const list=resolveListActionTarget(card.dataset.openList);
+    if(!list)return;
     card.querySelector('[data-rename-list]')?.addEventListener('click',event=>{
       event.preventDefault();event.stopPropagation();renameListById(list);
     });
