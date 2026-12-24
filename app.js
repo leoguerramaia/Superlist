@@ -2301,7 +2301,7 @@ function renderShopping() {
           <h3><button type="button" class="shopping-category-toggle" data-added-toggle aria-expanded="${window._addedItemsCollapsed===false}"><span>Itens adicionados</span><small>${addedItems.length} itens</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           <div class="added-items-summary"><span>${addedItems.length} produtos</span><strong data-added-total>${money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>
           <div class="added-category-summary">
-            ${addedCategories.map(cat=>{const items=addedItems.filter(item=>(item.category||'Outros')===cat);return `<div><span>${esc(cat)}</span><strong>${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>`;}).join('')}
+            ${addedCategories.map(cat=>{const items=addedItems.filter(item=>(item.category||'Outros')===cat);return `<div data-added-category="${esc(cat)}"><span>${esc(cat)}</span><strong data-added-category-total>${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>`;}).join('')}
           </div>
           <div class="added-items-details">
             ${addedCategories.map(cat=>{
@@ -2508,6 +2508,12 @@ function updateSummary() {
   const addedItems=l.items.filter(item=>item.checked);
   const addedTotal=$('#shoppingItems [data-added-total]');
   if(addedTotal)addedTotal.textContent=money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0));
+  $('#shoppingItems [data-added-category]').forEach(row=>{
+    const category=row.dataset.addedCategory;
+    const items=addedItems.filter(item=>(item.category||'Outros')===category);
+    const amount=row.querySelector('[data-added-category-total]');
+    if(amount)amount.textContent=money(items.reduce((sum,item)=>sum+itemLineTotal(item),0));
+  });
 }
 
 function savePrice(item) {
