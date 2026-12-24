@@ -3891,6 +3891,25 @@ if (e.target.closest('#exportCurrentList')) { exportCurrentList(); return; }
   if ($('#finishList')) $('#finishList').onclick=finishList;
   $('#finishListBottom').onclick=finishList;
 
+  // No iOS, o Safari pode alterar o scroll depois de fechar o teclado,
+  // mesmo após o evento change. Reancora a linha editada durante a animação.
+  function preserveShoppingRowPosition(input) {
+    const row=input?.closest('.shop-item');
+    if(!row) return;
+    const targetTop=row.getBoundingClientRect().top;
+    [0,80,180,350,650,950].forEach(delay=>{
+      window.setTimeout(()=>{
+        if(!row.isConnected) return;
+        const drift=row.getBoundingClientRect().top-targetTop;
+        if(Math.abs(drift)>2) window.scrollBy(0,drift);
+      },delay);
+    });
+  }
+
+  $('#shoppingItems').addEventListener('focusout',e=>{
+    if(e.target.matches('[data-qty],[data-price]')) preserveShoppingRowPosition(e.target);
+  });
+
   $('#shoppingItems').addEventListener('input',e=>{
     const input=e.target;
     if(input.dataset.qty) {
