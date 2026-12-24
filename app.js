@@ -2248,8 +2248,8 @@ function renderShopping() {
   $('#shoppingItems').innerHTML=(cats.length || addedItems.length)
     ? cats.map(cat=>{
         let its=activeItems.filter(i=>(i.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
-        let subtotal=its.reduce((sum,item)=>sum+itemLineTotal(item),0);
         const categoryItems=l.items.filter(item=>(item.category||'Outros')===cat);
+        let subtotal=categoryItems.reduce((sum,item)=>sum+itemLineTotal(item),0);
         const categoryChecked=categoryItems.filter(item=>item.checked).length;
 
         return `<section class="shopping-category ${window._collapsedShoppingCategories.has(cat)?'is-collapsed':''}">
@@ -2296,6 +2296,7 @@ function renderShopping() {
       }).join('') + (addedItems.length ? `
         <section class="shopping-category added-items-section ${window._addedItemsCollapsed===false?'':'is-collapsed'}">
           <h3><button type="button" class="shopping-category-toggle" data-added-toggle aria-expanded="${window._addedItemsCollapsed===false}"><span>Itens adicionados</span><small>${addedItems.length} itens</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
+          <div class="added-items-summary"><span>${addedItems.length} produtos</span><strong data-added-total>${money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>
           ${addedItems.map(i=>`<div class="added-shop-item">
             <input type="checkbox" data-check="${i.id}" aria-label="Desmarcar ${esc(i.name)}" checked>
             <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
@@ -2477,14 +2478,23 @@ function updateSummary() {
   $('#summaryEstimate').textContent=money(estimate);
   $('#summaryTotal').textContent=money(total);
 
-  $('#shoppingItems').querySelectorAll('.shopping-category').forEach(section=>{
-    let cat=section.querySelector('h3').childNodes[0].textContent.trim();
-    let sum=l.items
-      .filter(i=>i.category===cat)
-      .reduce((total,item)=>total+itemLineTotal(item),0);
-
-    section.querySelector('h3 small').textContent=money(sum);
+  $('#shoppingItems').querySelectorAll('.shopping-category:not(.added-items-section)').forEach(section=>{
+    const cat=section.querySelector('[data-category-toggle]')?.dataset.categoryToggle;
+    if(!cat)return;
+    const categoryItems=l.items.filter(i=>(i.category||'Outros')===cat);
+    const sum=categoryItems.reduce((total,item)=>total+itemLineTotal(item),0);
+    const progress=section.querySelector('.category-progress');
+    if(progress){
+      const checked=categoryItems.filter(item=>item.checked).length;
+      progress.textContent=checked+'/'+categoryItems.length;
+      progress.setAttribute('aria-label',checked+' de '+categoryItems.length+' itens comprados');
+    }
+    const subtotal=section.querySelector('.shopping-category-toggle > small:not(.category-progress)');
+    if(subtotal)subtotal.textContent=money(sum);
   });
+  const addedItems=l.items.filter(item=>item.checked);
+  const addedTotal=$('#shoppingItems [data-added-total]');
+  if(addedTotal)addedTotal.textContent=money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0));
 }
 
 function savePrice(item) {
