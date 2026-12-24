@@ -1835,24 +1835,49 @@ function addCatalogProductToList() {
           name.toLocaleLowerCase('pt-BR')
         );
 
-        if (!product) {
+        openModal('Cadastrar produto', `
+          <form id="createProductFromSearchForm">
+            <div class="field">
+              <label>Nome do produto</label>
+              <input name="name" value="${esc(name)}" readonly>
+            </div>
+            <div class="field">
+              <label>Categoria</label>
+              <select name="category" required>
+                <option value="">Selecione uma categoria</option>
+                ${sortedCategoryNames().map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Unidade</label>
+              <select name="unit" required>
+                ${['un','kg','g','l','ml'].map(unit => `<option value="${unit}">${unit}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn secondary" data-cancel>Cancelar</button>
+              <button class="btn primary">Cadastrar e adicionar</button>
+            </div>
+          </form>`);
+        $('#createProductFromSearchForm').addEventListener('submit', event => {
+          event.preventDefault();
+          const data = formData(event.currentTarget);
+          if (!data.category) { toast('Selecione a categoria do produto.'); return; }
           product = {
             id: uid(),
-            name,
-            category: 'Outros',
-            unit: 'un',
-            ...packageInfo(name, 'un'),
+            name: formatDisplayName(data.name),
+            category: data.category,
+            unit: data.unit || 'un',
+            ...packageInfo(data.name, data.unit || 'un'),
             active: true
           };
-
           db.products.push(product);
-        }
-
-        addProductToCurrentList(
-          product,
-          Number($('#addProductQty').value) || 1,
-          $('#addProductBrand')?.value || '', product.unit || 'un'
-        );
+          addProductToCurrentList(product, Number($('#addProductQty')?.value) || 1,
+            $('#addProductBrand')?.value || '', product.unit);
+          save();
+          closeModal();
+          renderShopping();
+        });
       };
 
     } else if (mode.value === 'category') {
@@ -2182,6 +2207,14 @@ function renderShopping() {
   const search = ($('#shoppingSearch')?.value || '').trim().toLocaleLowerCase('pt-BR');
   const departmentFilter=$('#shoppingDepartmentFilter');
   const selectedDepartment=departmentFilter?.value||'';
+  const clearFiltersButton=$('#clearShoppingFilters');
+  if(clearFiltersButton) clearFiltersButton.onclick=()=>{
+    const searchInput=$('#shoppingSearch');
+    if(searchInput) searchInput.value='';
+    if(departmentFilter) departmentFilter.value='';
+    renderShopping();
+    $('#shoppingSearch')?.focus();
+  };
   const departments=[...new Set(l.items.map(item=>item.category||'Outros'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(departmentFilter){
     departmentFilter.innerHTML='<option value="">Todas as seções</option>'+departments.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
