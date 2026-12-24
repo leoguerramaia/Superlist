@@ -439,3 +439,50 @@ body.sidebar-open{overflow:hidden}
 @media(max-width:480px){.product-brand-count{width:min(240px,100%);margin:-4px 0 7px auto;font-size:8.5px}}
 
 .list-brand-select{width:auto;max-width:125px;height:23px;margin:3px 0 1px;padding:2px 22px 2px 6px;font-size:10px;line-height:1.2;border-radius:6px;color:#53665b}.list-item-brand{display:inline-block;margin-left:5px;font-size:11px;font-weight:600;color:#466656}
+
+
+/* Ajustes de leitura e toque em telas pequenas, com foco na lista de compras. */
+@media (max-width: 700px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-width: 320px; }
+  .app-shell, .main-content, main, .page-content { min-width: 0; max-width: 100%; }
+  .main-content, main { padding-left: 12px; padding-right: 12px; }
+  .shopping-layout { display: flex; flex-direction: column; gap: 12px; }
+  .shopping-items { width: 100%; min-width: 0; }
+  .purchase-summary { width: 100%; order: 0; position: static; }
+  .shopping-header, .shopping-top, .shopping-head-actions { min-width: 0; }
+  .shopping-head-actions { flex-wrap: wrap; gap: 8px; }
+  .shopping-head-actions .btn, .shopping-list-actions .btn { min-height: 44px; }
+  .shopping-list-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .shopping-list-actions .btn { width: 100%; padding: 10px 8px; font-size: 13px; }
+  .shopping-category { padding: 12px; min-width: 0; }
+  .shopping-category h3 { font-size: 14px; margin-bottom: 4px; }
+  .shop-item {
+    grid-template-columns: 24px minmax(0,1fr) 72px 86px auto;
+    grid-template-areas: "check name name name actions" "check qty price total actions";
+    gap: 7px;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .shop-item > :nth-child(1) { grid-area: check; }
+  .shop-item > :nth-child(2) { grid-area: name; min-width: 0; }
+  .shop-item > :nth-child(3) { grid-area: qty; }
+  .shop-item > :nth-child(4) { grid-area: price; }
+  .shop-item > :nth-child(5) { grid-area: total; white-space: nowrap; }
+  .shop-item > :nth-child(n+6) { grid-area: actions; }
+  .shop-item input, .shop-item select { width: 100%; min-width: 0; min-height: 42px; font-size: 16px; padding: 8px; }
+  .shop-name-text strong { font-size: 13px; }
+  .shop-name-text small { font-size: 11px; }
+  .shop-total { font-size: 11px; }
+  .modal-backdrop { padding: 10px; align-items: flex-end; }
+  .modal { width: 100%; max-width: 560px; max-height: calc(100dvh - 20px); overflow-y: auto; padding: 16px; border-radius: 18px; }
+  .modal input, .modal select, .modal textarea { min-height: 44px; font-size: 16px; }
+  .form-actions { position: sticky; bottom: -16px; background: #fff; padding: 12px 0 4px; }
+  .form-actions .btn { min-height: 44px; }
+  input, select, textarea { font-size: 16px; }
+}
+@media (max-width: 390px) {
+  .shopping-list-actions { grid-template-columns: 1fr; }
+  .shop-item { grid-template-columns: 22px minmax(0,1fr) 64px 78px auto; gap: 5px; }
+  .shop-item input, .shop-item select { padding: 7px 5px; }
+}
