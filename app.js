@@ -1700,6 +1700,7 @@ function addProductToCurrentList(product, qty = 1, brand = '', unit = '') {
   const already = currentList.items.find(
     i => i.productId === product.id && String(i.brand || '').toLocaleLowerCase('pt-BR') === normalizedBrand.toLocaleLowerCase('pt-BR')
   );
+  let addedItem = already || null;
 
   if (already) {
     if ((unit || product.unit) === 'kg') already.weightKg = (Number(already.weightKg ?? already.qty) || 0) + qty;
@@ -1708,7 +1709,7 @@ function addProductToCurrentList(product, qty = 1, brand = '', unit = '') {
   } else {
     const previous = latestPrice(product.id, currentList.storeId);
 
-    currentList.items.push({
+    addedItem = {
       id: uid(),
       productId: product.id,
       name: product.name,
@@ -1721,14 +1722,21 @@ function addProductToCurrentList(product, qty = 1, brand = '', unit = '') {
       price: 0,
       estimate: previous?.price || 0,
       checked: false
-    });
+    };
+    currentList.items.push(addedItem);
 
     toast('Produto adicionado à compra!');
   }
 
+  if (addedItem?.category) window._collapsedShoppingCategories?.delete(addedItem.category);
   save();
   closeModal();
   renderShopping();
+  if (addedItem?.id) requestAnimationFrame(() => {
+    const row=$('#shoppingItems')?.querySelector(`[data-qty="${CSS.escape(String(addedItem.id))}"]`)?.closest('.shop-item');
+    row?.scrollIntoView({behavior:'smooth',block:'center'});
+    row?.classList.add('mobile-details-open');
+  });
 }
 
 function addCatalogProductToList() {
@@ -2241,9 +2249,11 @@ function renderShopping() {
     ? cats.map(cat=>{
         let its=activeItems.filter(i=>(i.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
         let subtotal=its.reduce((sum,item)=>sum+itemLineTotal(item),0);
+        const categoryItems=l.items.filter(item=>(item.category||'Outros')===cat);
+        const categoryChecked=categoryItems.filter(item=>item.checked).length;
 
         return `<section class="shopping-category ${window._collapsedShoppingCategories.has(cat)?'is-collapsed':''}">
-          <h3><button type="button" class="shopping-category-toggle" data-category-toggle="${esc(cat)}" aria-expanded="${!window._collapsedShoppingCategories.has(cat)}"><span>${esc(cat)}</span><small>${money(subtotal)}</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
+          <h3><button type="button" class="shopping-category-toggle" data-category-toggle="${esc(cat)}" aria-expanded="${!window._collapsedShoppingCategories.has(cat)}"><span>${esc(cat)}</span><small class="category-progress">${categoryChecked}/${categoryItems.length}</small><small>${money(subtotal)}</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           ${its.map(i=>`<div class="shop-item">
             <input type="checkbox" data-check="${i.id}" aria-label="Marcar ${esc(i.name)} como comprado" ${i.checked?'checked':''}>
             <div class="shop-name ${i.checked?'checked':''}">
