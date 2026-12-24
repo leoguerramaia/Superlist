@@ -668,3 +668,6 @@ body.sidebar-open{overflow:hidden}
 }
 
 .added-items-section.is-collapsed .added-shop-item { display:none; }
+
+.added-items-summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0 9px; color:#75847b; font-size:11px; }
+.added-items-summary strong { color:var(--green); font-size:12px; font-variant-numeric:tabular-nums; }
