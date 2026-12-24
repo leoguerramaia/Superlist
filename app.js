@@ -2300,10 +2300,10 @@ function renderShopping() {
         <section class="shopping-category added-items-section ${window._addedItemsCollapsed===false?'':'is-collapsed'}">
           <h3><button type="button" class="shopping-category-toggle" data-added-toggle aria-expanded="${window._addedItemsCollapsed===false}"><span>Itens adicionados</span><small>${addedItems.length} itens</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           <div class="added-items-summary"><span>${addedItems.length} produtos</span><strong data-added-total>${money(addedItems.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>
-          <div class="added-category-summary" style="display:\${window._addedItemsCollapsed===false?'none':'grid'}">
+          <div class="added-category-summary" style="display:${window._addedItemsCollapsed===false?'none':'grid'}">
             ${addedCategories.map(cat=>{const items=addedItems.filter(item=>(item.category||'Outros')===cat);return `<div data-added-category="${esc(cat)}"><span>${esc(cat)}</span><strong data-added-category-total>${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</strong></div>`;}).join('')}
           </div>
-          <div class="added-items-details" style="display:\${window._addedItemsCollapsed===false?'block':'none'}">
+          <div class="added-items-details" style="display:${window._addedItemsCollapsed===false?'block':'none'}">
             ${addedCategories.map(cat=>{
               const items=addedItems.filter(item=>(item.category||'Outros')===cat).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR',{sensitivity:'base'}));
               return `<div class="added-category-group" data-added-group="${esc(cat)}"><h4><span>${esc(cat)}</span><small data-added-group-total>${items.length} ${items.length===1?'item':'itens'} · ${money(items.reduce((sum,item)=>sum+itemLineTotal(item),0))}</small></h4>
