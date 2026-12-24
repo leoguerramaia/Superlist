@@ -2294,8 +2294,8 @@ function renderShopping() {
           </div>`).join('')}
         </section>`;
       }).join('') + (addedItems.length ? `
-        <section class="shopping-category added-items-section">
-          <h3>Itens adicionados <small>${addedItems.length}</small></h3>
+        <section class="shopping-category added-items-section ${window._addedItemsCollapsed===false?'':'is-collapsed'}">
+          <h3><button type="button" class="shopping-category-toggle" data-added-toggle aria-expanded="${window._addedItemsCollapsed===false}"><span>Itens adicionados</span><small>${addedItems.length} itens</small><span class="category-chevron" aria-hidden="true">⌄</span></button></h3>
           ${addedItems.map(i=>`<div class="added-shop-item">
             <input type="checkbox" data-check="${i.id}" aria-label="Desmarcar ${esc(i.name)}" checked>
             <span class="added-shop-name">${esc(i.name)}${i.brand ? ' · '+esc(i.brand) : ''}</span>
@@ -2312,6 +2312,14 @@ function renderShopping() {
     name.setAttribute('aria-label', name.querySelector('strong')?.textContent?.trim() || 'Abrir opções do produto');
   });
   $('#shoppingItems').onclick = event => {
+    const addedToggle = event.target.closest('[data-added-toggle]');
+    if (addedToggle) {
+      window._addedItemsCollapsed = window._addedItemsCollapsed === false;
+      const section = addedToggle.closest('.added-items-section');
+      section?.classList.toggle('is-collapsed', window._addedItemsCollapsed);
+      addedToggle.setAttribute('aria-expanded', String(!window._addedItemsCollapsed));
+      return;
+    }
     const categoryToggle = event.target.closest('[data-category-toggle]');
     if (categoryToggle) {
       const category = categoryToggle.dataset.categoryToggle;
