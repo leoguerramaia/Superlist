@@ -2395,7 +2395,7 @@ function openExportPendingItems() {
   const form=$('#exportPendingForm');
   const nameInput=$('#exportPendingName');
   const duplicateHint=$('#exportPendingDuplicate');
-  const normalize=value=>String(value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ');
+  const normalize=value=>String(value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
   nameInput.addEventListener('input',()=>{
     const duplicate=(db.lists||[]).some(list=>String(list.id)!==String(source.id)&&normalize(list.name)===normalize(nameInput.value));
     duplicateHint.style.display=duplicate?'block':'none';
