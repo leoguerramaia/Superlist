@@ -519,8 +519,8 @@ body.sidebar-open{overflow:hidden}
 @media (max-width: 700px) {
   .shopping-filters {
     position:sticky;
-    top:0;
-    z-index:30;
+    top:60px;
+    z-index:4;
     margin:0 -12px 12px;
     padding:9px 12px;
     background:rgba(246,249,247,.97);
