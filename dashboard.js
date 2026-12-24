@@ -5,7 +5,7 @@
   const cash=n=>money(n);
   const lists=db.lists||[], done=lists.filter(x=>x.done), active=lists.filter(x=>!x.done);
   const today=new Date(), ym=today.toISOString().slice(0,7), yr=today.getFullYear().toString();
-  const sumList=l=>(l.items||[]).reduce((s,i)=>s+(Number(i.qty)||0)*(Number(i.price)||0),0);
+  const sumList=l=>typeof listTotal==='function'?listTotal(l):(l.items||[]).reduce((s,i)=>s+(i.unit==='kg'&&i.quantityMode!=='unit'?(Number(i.weightKg??i.qty)||0):(Number(i.qty)||0))*(Number(i.price)||0),0);
   const sumLists=fn=>done.filter(l=>fn(String(l.created||''))).reduce((s,l)=>s+sumList(l),0);
   const month=sumLists(d=>d.slice(0,7)===ym);
   const year=sumLists(d=>d.slice(0,4)===yr);
