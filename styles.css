@@ -759,3 +759,7 @@ body.sidebar-open{overflow:hidden}
 .added-category-group h4 { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:12px; width:100%; }
 .added-category-group h4>span { min-width:0; overflow-wrap:anywhere; }
 .added-category-group h4>small { text-align:right; white-space:nowrap; }
+
+
+.shopping-list-actions #exportPendingItems { display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:normal; line-height:1.25; }
+@media(max-width:700px) { .shopping-list-actions #exportPendingItems { min-width:0; padding:8px; font-size:11px; } }
