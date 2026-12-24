@@ -2337,11 +2337,63 @@ function renderShopping() {
 
   const actionBar = document.createElement('div');
   actionBar.className = 'shopping-list-actions';
-  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary" id="addShoppingBarcode"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg> Ler Código de Barras</button>';
+  actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary" id="addShoppingBarcode"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg> Ler Código de Barras</button><button type="button" class="btn secondary" id="openShoppingCalculator" aria-label="Abrir calculadora">▦ Calculadora</button>';
   $('#shoppingItems').prepend(actionBar);
   $('#importShoppingItems').addEventListener('click', importItemsIntoOpenList);
+  $('#openShoppingCalculator').addEventListener('click', openShoppingCalculator);
   hydrateProductBrandPhotos();
   updateSummary();
+}
+
+
+function openShoppingCalculator() {
+  openModal('Calculadora', `
+    <div class="shopping-calculator">
+      <output id="calculatorDisplay" aria-live="polite">0</output>
+      <div class="calculator-keys" id="calculatorKeys">
+        <button type="button" data-calc="clear" class="calculator-clear">C</button>
+        <button type="button" data-calc="backspace">⌫</button>
+        <button type="button" data-calc="operator" data-value="/">÷</button>
+        <button type="button" data-calc="operator" data-value="*">×</button>
+        <button type="button" data-calc="digit" data-value="7">7</button>
+        <button type="button" data-calc="digit" data-value="8">8</button>
+        <button type="button" data-calc="digit" data-value="9">9</button>
+        <button type="button" data-calc="operator" data-value="-">−</button>
+        <button type="button" data-calc="digit" data-value="4">4</button>
+        <button type="button" data-calc="digit" data-value="5">5</button>
+        <button type="button" data-calc="digit" data-value="6">6</button>
+        <button type="button" data-calc="operator" data-value="+">+</button>
+        <button type="button" data-calc="digit" data-value="1">1</button>
+        <button type="button" data-calc="digit" data-value="2">2</button>
+        <button type="button" data-calc="digit" data-value="3">3</button>
+        <button type="button" data-calc="equals" class="calculator-equals">=</button>
+        <button type="button" data-calc="digit" data-value="0" class="calculator-zero">0</button>
+        <button type="button" data-calc="decimal">,</button>
+      </div>
+      <p class="muted calculator-note">Use para fazer contas durante a compra.</p>
+    </div>`);
+  const display=$('#calculatorDisplay');
+  let shown='0', stored=null, operation=null, replaceNext=true;
+  const paint=()=>{ display.textContent=shown.replace('.',','); };
+  const compute=(left,right,op)=>{
+    if(op==='+') return left+right;
+    if(op==='-') return left-right;
+    if(op==='*') return left*right;
+    if(op==='/') return right===0?NaN:left/right;
+    return right;
+  };
+  $('#calculatorKeys').addEventListener('click',event=>{
+    const button=event.target.closest('[data-calc]');
+    if(!button)return;
+    const kind=button.dataset.calc, value=button.dataset.value;
+    if(kind==='clear'){shown='0';stored=null;operation=null;replaceNext=true;}
+    else if(kind==='digit'){shown=replaceNext?value:(shown==='0'?value:shown+value);replaceNext=false;}
+    else if(kind==='decimal'){if(replaceNext){shown='0.';replaceNext=false;}else if(!shown.includes('.'))shown+='.';}
+    else if(kind==='backspace'){shown=replaceNext?'0':(shown.length>1?shown.slice(0,-1):'0');}
+    else if(kind==='operator'){const current=Number(shown);if(operation&&stored!==null&&!replaceNext){stored=compute(stored,current,operation);shown=String(stored);}else stored=current;operation=value;replaceNext=true;}
+    else if(kind==='equals'&&operation&&stored!==null){const result=compute(stored,Number(shown),operation);shown=Number.isFinite(result)?String(Number(result.toFixed(8))):'Erro';stored=null;operation=null;replaceNext=true;}
+    paint();
+  });
 }
 
 function renameCurrentList() {
