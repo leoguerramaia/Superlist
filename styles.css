@@ -770,3 +770,18 @@ body.sidebar-open{overflow:hidden}
   .shop-item .shop-measure-control input,
   .shop-item [data-weight-mode] { font-size:16px!important; }
 }
+
+
+/* Listas agrupadas por andamento/conclusão. */
+.list-status-group { grid-column:1/-1; min-width:0; }
+.list-status-group h2 { margin:8px 0 10px; }
+.list-status-toggle { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); text-align:left; font:700 14px Manrope; }
+.list-status-toggle>span:first-child { flex:1; }
+.list-status-toggle small { color:#87948c; font:600 11px "DM Sans"; }
+.list-status-chevron { color:#718078; font:400 19px "DM Sans"; transition:transform .16s ease; }
+.list-status-group.is-collapsed .list-status-chevron { transform:rotate(-90deg); }
+.list-status-content { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.list-status-group.is-collapsed .list-status-content { display:none; }
+.list-status-empty { grid-column:1/-1; margin:0; padding:12px 3px; color:var(--muted); font-size:12px; }
+@media(max-width:1100px) { .list-status-content { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) { .list-status-content { grid-template-columns:1fr; gap:10px; } .list-status-toggle { font-size:13px; } }
