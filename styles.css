@@ -596,3 +596,15 @@ body.sidebar-open{overflow:hidden}
   .shop-item { grid-template-columns:20px minmax(54px,.75fr) minmax(70px,1fr) minmax(52px,.7fr); column-gap:5px; }
   .shop-item .shop-total { font-size:10px; }
 }
+
+
+.clear-shopping-filters { min-height:40px; white-space:nowrap; padding:8px 12px; }
+.shopping-filters { grid-template-columns:minmax(220px,1fr) minmax(180px,240px) auto; }
+@media(max-width:700px) {
+  .shopping-filters { grid-template-columns:minmax(0,1fr) minmax(112px,35%) auto; }
+  .clear-shopping-filters { min-height:44px; padding:7px 9px; font-size:11px; }
+}
+@media(max-width:390px) {
+  .shopping-filters { grid-template-columns:minmax(0,1fr) 112px; }
+  .clear-shopping-filters { grid-column:1/-1; width:100%; min-height:38px; }
+}
