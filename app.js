@@ -2411,7 +2411,13 @@ function renderShopping() {
   const actionBar = document.createElement('div');
   actionBar.className = 'shopping-list-actions';
   actionBar.innerHTML = '<button type="button" class="btn primary" id="addShoppingProduct" aria-label="Adicionar Novo Produto" title="Adicionar Novo Produto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg> Adicionar Novo Produto</button><button type="button" class="btn secondary" id="importShoppingItems"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Importar itens</button><button type="button" class="btn secondary icon-only-action" id="addShoppingBarcode" aria-label="Ler código de barras" title="Ler código de barras"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M6 5v14M9 5v14M13 5v14M16 5v14M19 5v14M22 5v14"/></svg></button><button type="button" class="btn secondary icon-only-action" id="openShoppingCalculator" aria-label="Calculadora" title="Calculadora"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></button><button type="button" class="btn secondary" id="exportPendingItems" title="Criar uma nova lista com os itens pendentes" aria-label="Criar nova lista com itens pendentes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg> Nova lista com pendentes</button>';
-  $('#shoppingItems').prepend(actionBar);
+  const stickyActions=document.createElement('div');
+  stickyActions.className='shopping-actions-sticky';
+  const fixedTotal=document.createElement('div');
+  fixedTotal.className='shopping-fixed-total';
+  fixedTotal.innerHTML='<span>Total da compra</span><strong data-shopping-fixed-total>'+money(listTotal(l))+'</strong>';
+  stickyActions.append(actionBar,fixedTotal);
+  $('#shoppingItems').prepend(stickyActions);
   $('#importShoppingItems').addEventListener('click', importItemsIntoOpenList);
   $('#openShoppingCalculator').addEventListener('click', openShoppingCalculator);
   $('#exportPendingItems').addEventListener('click', openExportPendingItems);
@@ -2590,6 +2596,7 @@ function updateSummary() {
   $('#summaryChecked').textContent=l.items.filter(i=>i.checked).length;
   $('#summaryEstimate').textContent=money(estimate);
   $('#summaryTotal').textContent=money(total);
+  $('#shoppingItems [data-shopping-fixed-total]').textContent=money(total);
 
   $('#shoppingItems').querySelectorAll('.shopping-category:not(.added-items-section)').forEach(section=>{
     const cat=section.querySelector('[data-category-toggle]')?.dataset.categoryToggle;
