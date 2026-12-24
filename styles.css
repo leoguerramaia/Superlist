@@ -623,3 +623,6 @@ body.sidebar-open{overflow:hidden}
     backdrop-filter:blur(10px);
   }
 }
+
+.category-progress { color:var(--green)!important; font-weight:700!important; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.shopping-category-toggle { gap:8px; }
